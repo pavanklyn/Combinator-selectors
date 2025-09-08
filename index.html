@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CSS Combinator Selectors — Interactive Demo</title>
+  <style>
+    :root{--accent:#0ea5a4;--muted:#6b7280;--bg:#fbfdff}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial}
+    body{padding:20px;background:linear-gradient(180deg,#fff,var(--bg));color:#0f172a}
+    h1{margin:0 0 6px;font-size:20px}
+    p.lead{margin:0 0 16px;color:var(--muted)}
+
+    .wrap{display:grid;grid-template-columns:300px 1fr;gap:18px}
+    .panel{background:#fff;border-radius:10px;padding:14px;box-shadow:0 8px 24px rgba(2,6,23,0.06)}
+
+    .controls button{display:block;width:100%;margin:8px 0;padding:8px;border:0;border-radius:8px;background:#eefafa;color:var(--accent);cursor:pointer}
+    .controls button.active{background:var(--accent);color:#fff}
+    .controls h3{margin:0 0 8px;font-size:14px}
+
+    .examples{padding:12px}
+    .card{border-radius:8px;padding:12px;margin:8px 0;background:linear-gradient(180deg,#fff,#fbfbff)}
+
+    /* demo HTML content */
+    .article{border:1px dashed rgba(15,23,42,0.06);padding:12px;border-radius:8px}
+    .article h2{margin:0 0 8px}
+    .article p{margin:6px 0}
+    .list{margin:8px 0 0;padding-left:18px}
+
+    /* highlight matched elements */
+    .matched{outline:3px solid rgba(14,165,164,0.35);background:linear-gradient(90deg, rgba(14,165,164,0.06), transparent)}
+
+    .legend{font-size:13px;color:var(--muted);margin-top:10px}
+
+    footer{margin-top:12px;color:var(--muted);font-size:13px}
+
+    @media (max-width:900px){.wrap{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CSS Combinator Selectors — Interactive Demo</h1>
+    <p class="lead">See how different combinators select elements: descendant (space), child (&gt;), adjacent sibling (+), and general sibling (~).</p>
+  </header>
+
+  <div class="wrap">
+    <aside class="panel controls">
+      <h3>Choose a combinator</h3>
+      <button data-selector="article p" class="active">Descendant — <code>article p</code></button>
+      <button data-selector="article > p">Child — <code>article &gt; p</code></button>
+      <button data-selector="h2 + p">Adjacent sibling — <code>h2 + p</code></button>
+      <button data-selector="h2 ~ p">General sibling — <code>h2 ~ p</code></button>
+      <button data-selector="ul > li + li">Compound example — <code>ul &gt; li + li</code></button>
+
+      <div class="legend">
+        <strong>Tip:</strong> Click a combinator to highlight which elements match. Use the page content on the right to experiment.
+      </div>
+    </aside>
+
+    <main class="panel">
+      <section class="examples">
+        <div class="card article" id="demo">
+          <h2>Article title</h2>
+          <p>Intro paragraph (a direct child of &lt;article&gt;).</p>
+
+          <div>
+            <p>Paragraph inside a wrapper &lt;div&gt; — this is still a <em>descendant</em> of &lt;article&gt; but not a child.</p>
+            <p>Another paragraph inside the wrapper.</p>
+          </div>
+
+          <p>Another direct paragraph child of &lt;article&gt; (sits after the wrapper).</p>
+
+          <h2>Section heading</h2>
+          <p>Paragraph following a heading (adjacent sibling to the above &lt;h2&gt;).</p>
+          <p>Another paragraph — general sibling of the &lt;h2&gt; as well.</p>
+
+          <ul class="list">
+            <li>First item</li>
+            <li>Second item</li>
+            <li>Third item</li>
+            <li>Fourth item</li>
+          </ul>
+
+          <div style="margin-top:12px;color:var(--muted);font-size:13px">Try editing the HTML (in devtools) to add new headings, wrappers, or reorder elements to see how matching changes.</div>
+        </div>
+      </section>
+
+      <footer>
+        Quick reference: <code>A B</code> (descendant), <code>A &gt; B</code> (child), <code>A + B</code> (adjacent sibling), <code>A ~ B</code> (general sibling)
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('.controls button');
+    const demo = document.getElementById('demo');
+
+    function clearMatches(){
+      demo.querySelectorAll('.matched').forEach(el => el.classList.remove('matched'));
+    }
+
+    function applySelector(sel){
+      clearMatches();
+      try{
+        const nodes = demo.querySelectorAll(sel);
+        nodes.forEach(n => n.classList.add('matched'));
+      }catch(e){
+        console.warn('Invalid selector', sel);
+      }
+    }
+
+    buttons.forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        buttons.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        applySelector(btn.dataset.selector);
+      });
+    });
+
+    // initialize with first button
+    applySelector(buttons[0].dataset.selector);
+  </script>
+</body>
+</html>
